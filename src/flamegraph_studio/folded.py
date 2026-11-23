@@ -19,7 +19,7 @@ class HotPath:
 @dataclass(frozen=True)
 class StackDepthSummary:
     minimum_depth: int
-    weighted_median_depth: int
+    weighted_median_depth: float
     weighted_mean_depth: float
     maximum_depth: int
 
@@ -103,16 +103,19 @@ class FoldedStacks:
         """Summarize stack depth while weighting each shape by its samples."""
         buckets = self.depth_histogram()
         cumulative_weight = 0
-        median_target = (self.total_weight + 1) // 2
-        weighted_median_depth = 0
+        lower_rank = (self.total_weight + 1) // 2
+        upper_rank = (self.total_weight + 2) // 2
+        lower_depth = upper_depth = 0
         for bucket in buckets:
             cumulative_weight += bucket.weight
-            if cumulative_weight >= median_target:
-                weighted_median_depth = bucket.depth
+            if lower_depth == 0 and cumulative_weight >= lower_rank:
+                lower_depth = bucket.depth
+            if cumulative_weight >= upper_rank:
+                upper_depth = bucket.depth
                 break
         return StackDepthSummary(
             minimum_depth=buckets[0].depth,
-            weighted_median_depth=weighted_median_depth,
+            weighted_median_depth=(lower_depth + upper_depth) / 2,
             weighted_mean_depth=(
                 sum(bucket.depth * bucket.weight for bucket in buckets)
                 / self.total_weight

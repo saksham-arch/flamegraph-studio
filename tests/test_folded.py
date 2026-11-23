@@ -67,6 +67,11 @@ class FoldedStackTests(unittest.TestCase):
         self.assertEqual(summary.weighted_mean_depth, 82 / 32)
         self.assertEqual(summary.maximum_depth, 3)
 
+    def test_even_weighted_median_averages_middle_depths(self) -> None:
+        result = parse_folded(["root 1", "root;work;leaf 1"])
+
+        self.assertEqual(result.depth_summary().weighted_median_depth, 2)
+
     def test_depth_histogram_merges_shapes_and_uses_sample_weight(self) -> None:
         result = parse_folded(
             [

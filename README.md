@@ -25,6 +25,8 @@ shorter than that depth remains a complete path rather than being discarded.
 Single-capture output also summarizes minimum, weighted median, weighted mean,
 and maximum stack depth. Each stack shape is weighted by its supplied sample
 weight, so frequently observed paths influence the center more than rare paths.
+For an even total weight, the median averages the two middle stack depths.
+
 Depth depends on profiler unwinding, inlining, truncation, and runtime frames;
 it describes the capture rather than intrinsic code complexity.
 The `stack_depth_histogram` lists observed depths in ascending order, with the
