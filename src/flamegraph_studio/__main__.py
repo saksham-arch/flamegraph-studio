@@ -2,6 +2,7 @@ import argparse
 from dataclasses import asdict
 import json
 from pathlib import Path
+import sys
 
 from .folded import (
     diff_call_path_shares,
@@ -23,11 +24,19 @@ def main() -> None:
     )
     parser.add_argument("--compare", type=Path, help="candidate folded stacks")
     args = parser.parse_args()
-    with args.path.open(encoding="utf-8") as source:
-        stacks = parse_folded(source)
+    if args.compare == Path("-") and args.path == Path("-"):
+        parser.error("baseline and candidate cannot both read from stdin")
+    if args.path == Path("-"):
+        stacks = parse_folded(sys.stdin)
+    else:
+        with args.path.open(encoding="utf-8") as source:
+            stacks = parse_folded(source)
     if args.compare is not None:
-        with args.compare.open(encoding="utf-8") as source:
-            candidate = parse_folded(source)
+        if args.compare == Path("-"):
+            candidate = parse_folded(sys.stdin)
+        else:
+            with args.compare.open(encoding="utf-8") as source:
+                candidate = parse_folded(source)
         baseline_depth = stacks.depth_summary()
         candidate_depth = candidate.depth_summary()
         payload = {

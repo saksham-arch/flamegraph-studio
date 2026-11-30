@@ -1,4 +1,4 @@
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
@@ -20,6 +20,42 @@ from flamegraph_studio import (
 
 
 class FoldedStackTests(unittest.TestCase):
+    def test_cli_reads_single_capture_from_stdin(self) -> None:
+        output = StringIO()
+        with patch("sys.argv", ["flamegraph-studio", "-"]), patch(
+            "sys.stdin", StringIO("main;work 3\nmain;other 1\n")
+        ), redirect_stdout(output):
+            main()
+
+        payload = json.loads(output.getvalue())
+        self.assertEqual(payload["total_weight"], 4)
+        self.assertEqual(payload["stack_count"], 2)
+
+    def test_cli_reads_candidate_from_stdin(self) -> None:
+        with TemporaryDirectory() as directory:
+            baseline = Path(directory) / "before.folded"
+            baseline.write_text("main;work 2\n", encoding="utf-8")
+            output = StringIO()
+            with patch(
+                "sys.argv", ["flamegraph-studio", str(baseline), "--compare", "-"]
+            ), patch("sys.stdin", StringIO("main;work 4\n")), redirect_stdout(output):
+                main()
+
+        payload = json.loads(output.getvalue())
+        self.assertEqual(payload["baseline_total_weight"], 2)
+        self.assertEqual(payload["candidate_total_weight"], 4)
+        self.assertEqual(payload["largest_stack_changes"][0]["weight_delta"], 2)
+
+    def test_cli_rejects_two_stdin_inputs(self) -> None:
+        errors = StringIO()
+        with patch("sys.argv", ["flamegraph-studio", "-", "--compare", "-"]), redirect_stderr(
+            errors
+        ), self.assertRaises(SystemExit) as exit_context:
+            main()
+
+        self.assertEqual(exit_context.exception.code, 2)
+        self.assertIn("cannot both read from stdin", errors.getvalue())
+
     def test_compares_depth_shares_with_unequal_capture_totals(self) -> None:
         baseline = parse_folded(["root;work 3", "root;deep;work 1"])
         candidate = parse_folded(["root;work 2", "root;deep;work 6"])

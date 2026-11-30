@@ -15,8 +15,13 @@ main;render 10
 ```bash
 PYTHONPATH=src python3 -m flamegraph_studio stacks.folded --top 10 --path-depth 2
 PYTHONPATH=src python3 -m flamegraph_studio before.folded --compare after.folded
+cat stacks.folded | PYTHONPATH=src python3 -m flamegraph_studio -
 PYTHONPATH=src python3 -m unittest discover -s tests
 ```
+
+Use `-` for either input path to read folded stacks from standard input. A
+comparison needs at least one file path because the same input stream cannot
+serve as two independent captures.
 
 Weights retain the profiler's original unit (samples, events, or time). The
 tool reports proportions only after aggregating the supplied data.
