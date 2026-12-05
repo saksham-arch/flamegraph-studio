@@ -9,6 +9,7 @@ from unittest.mock import patch
 from flamegraph_studio.__main__ import main
 
 from flamegraph_studio import (
+    FoldedStacks,
     diff_call_path_shares,
     diff_depth_shares,
     diff_folded,
@@ -20,6 +21,19 @@ from flamegraph_studio import (
 
 
 class FoldedStackTests(unittest.TestCase):
+    def test_direct_folded_stacks_reject_invalid_shapes_and_weights(self) -> None:
+        invalid = (
+            {},
+            {(): 1},
+            {("root", ""): 1},
+            {("root",): 0},
+            {("root",): True},
+            {("root",): 1.5},
+        )
+        for stacks in invalid:
+            with self.subTest(stacks=stacks), self.assertRaises(ValueError):
+                FoldedStacks(stacks)
+
     def test_cli_reads_single_capture_from_stdin(self) -> None:
         output = StringIO()
         with patch("sys.argv", ["flamegraph-studio", "-"]), patch(

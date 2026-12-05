@@ -83,6 +83,21 @@ class PathShareDelta:
 class FoldedStacks:
     stacks: dict[tuple[str, ...], int]
 
+    def __post_init__(self) -> None:
+        if not self.stacks:
+            raise ValueError("at least one folded stack is required")
+        for stack, weight in self.stacks.items():
+            if (
+                not isinstance(stack, tuple)
+                or not stack
+                or any(not isinstance(frame, str) or not frame for frame in stack)
+                or type(weight) is not int
+                or weight <= 0
+            ):
+                raise ValueError(
+                    "stacks need non-empty frames and positive integer weights"
+                )
+
     @property
     def total_weight(self) -> int:
         return sum(self.stacks.values())

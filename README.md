@@ -25,6 +25,9 @@ serve as two independent captures.
 
 Weights retain the profiler's original unit (samples, events, or time). The
 tool reports proportions only after aggregating the supplied data.
+Directly constructed `FoldedStacks` values enforce the same non-empty paths
+and positive integer weights as parsed input, so invalid weights cannot produce
+misleading shares or divide-by-zero errors.
 Call-path prefixes group samples by their first `--path-depth` frames. A stack
 shorter than that depth remains a complete path rather than being discarded.
 Single-capture output also summarizes minimum, weighted median, weighted mean,
