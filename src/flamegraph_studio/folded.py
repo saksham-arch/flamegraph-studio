@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import Iterable
+from types import MappingProxyType
+from typing import Iterable, Mapping
 
 
 @dataclass(frozen=True)
@@ -81,7 +82,7 @@ class PathShareDelta:
 
 @dataclass(frozen=True)
 class FoldedStacks:
-    stacks: dict[tuple[str, ...], int]
+    stacks: Mapping[tuple[str, ...], int]
 
     def __post_init__(self) -> None:
         if not self.stacks:
@@ -97,6 +98,7 @@ class FoldedStacks:
                 raise ValueError(
                     "stacks need non-empty frames and positive integer weights"
                 )
+        object.__setattr__(self, "stacks", MappingProxyType(dict(self.stacks)))
 
     @property
     def total_weight(self) -> int:

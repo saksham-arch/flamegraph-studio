@@ -28,6 +28,8 @@ tool reports proportions only after aggregating the supplied data.
 Directly constructed `FoldedStacks` values enforce the same non-empty paths
 and positive integer weights as parsed input, so invalid weights cannot produce
 misleading shares or divide-by-zero errors.
+The validated mapping is copied and made read-only so later edits to the
+caller's input cannot silently change a capture's totals or shares.
 Call-path prefixes group samples by their first `--path-depth` frames. A stack
 shorter than that depth remains a complete path rather than being discarded.
 Single-capture output also summarizes minimum, weighted median, weighted mean,

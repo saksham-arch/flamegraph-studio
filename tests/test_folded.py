@@ -21,6 +21,14 @@ from flamegraph_studio import (
 
 
 class FoldedStackTests(unittest.TestCase):
+    def test_direct_capture_is_stable_after_input_changes(self) -> None:
+        source = {("root", "work"): 2}
+        capture = FoldedStacks(source)
+        source[("root", "work")] = 10
+        self.assertEqual(capture.total_weight, 2)
+        with self.assertRaises(TypeError):
+            capture.stacks[("root", "work")] = 0
+
     def test_direct_folded_stacks_reject_invalid_shapes_and_weights(self) -> None:
         invalid = (
             {},
