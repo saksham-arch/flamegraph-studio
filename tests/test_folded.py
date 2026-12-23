@@ -21,6 +21,13 @@ from flamegraph_studio import (
 
 
 class FoldedStackTests(unittest.TestCase):
+    def test_parser_rejects_non_decimal_weight_forms(self) -> None:
+        for weight in ("+2", "1_0", "²", "-1"):
+            with self.subTest(weight=weight), self.assertRaisesRegex(
+                ValueError, "invalid folded stack on line 1"
+            ):
+                parse_folded([f"main;work {weight}"])
+
     def test_direct_capture_is_stable_after_input_changes(self) -> None:
         source = {("root", "work"): 2}
         capture = FoldedStacks(source)

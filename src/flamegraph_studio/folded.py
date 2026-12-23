@@ -204,6 +204,8 @@ def parse_folded(lines: Iterable[str]) -> FoldedStacks:
         try:
             stack_text, weight_text = line.rsplit(maxsplit=1)
             stack = tuple(stack_text.split(";"))
+            if not weight_text.isascii() or not weight_text.isdecimal():
+                raise ValueError("weight must use decimal digits")
             weight = int(weight_text)
         except (ValueError, TypeError) as error:
             raise ValueError(f"invalid folded stack on line {line_number}") from error
